@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SAG Script | Steal a Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Orbitron:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #07090d;
+      --surface: #0e1117;
+      --border: #1a2235;
+      --accent: #00c2ff;
+      --accent2: #7b2fff;
+      --gold: #ffd94a;
+      --green: #1aff9c;
+      --text: #cdd9e8;
+      --muted: #5a6a82;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 17px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,194,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,194,255,0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: gridScroll 25s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    @keyframes gridScroll {
+      from { background-position: 0 0; }
+      to { background-position: 50px 50px; }
+    }
+
+    .hero {
+      position: relative;
+      min-height: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 20px 60px;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 700px; height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(123,47,255,0.18) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: pulse 5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 0.8; }
+      50% { transform: translate(-50%,-50%) scale(1.1); opacity: 1; }
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--accent);
+      background: rgba(0,194,255,0.08);
+      border: 1px solid rgba(0,194,255,0.25);
+      padding: 5px 14px;
+      margin-bottom: 24px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(38px, 9vw, 80px);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+    }
+
+    h1 span.blue { color: var(--accent); text-shadow: 0 0 30px rgba(0,194,255,0.6); }
+    h1 span.purple { color: var(--accent2); text-shadow: 0 0 30px rgba(123,47,255,0.6); }
+
+    .hero-sub {
+      font-size: clamp(15px, 3vw, 20px);
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 40px;
+      font-weight: 600;
+    }
+
+    .cta-wrap { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+
+    .btn {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 14px 32px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      box-shadow: 0 0 30px rgba(0,194,255,0.3);
+    }
+    .btn-primary:hover { box-shadow: 0 0 50px rgba(0,194,255,0.5); transform: translateY(-2px); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    .btn-outline:hover { background: rgba(0,194,255,0.08); transform: translateY(-2px); }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+    .scroll-hint .arrow { animation: bounce 1.5s ease-in-out infinite; }
+    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+
+    section {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 80px 24px;
+    }
+
+    .section-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(22px, 4vw, 36px);
+      font-weight: 900;
+      margin-bottom: 16px;
+      letter-spacing: -0.5px;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: 17px;
+      max-width: 580px;
+      margin-bottom: 52px;
+      font-weight: 600;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid;
+      padding: 28px 26px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+    .feature-card:nth-child(1) { border-top-color: var(--accent); }
+    .feature-card:nth-child(2) { border-top-color: var(--accent2); }
+    .feature-card:nth-child(3) { border-top-color: var(--gold); }
+    .feature-card:nth-child(4) { border-top-color: var(--green); }
+
+    .feature-icon { font-size: 30px; margin-bottom: 14px; display: block; }
+
+    .feature-card h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .feature-card p { color: var(--muted); font-size: 15px; font-weight: 600; }
+
+    .safe-section {
+      position: relative;
+      z-index: 1;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .safe-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 70px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+    @media(max-width: 680px){ .safe-inner { grid-template-columns: 1fr; gap: 36px; } }
+
+    .safe-badges { display: flex; flex-direction: column; gap: 14px; }
+
+    .badge-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--green);
+      padding: 14px 18px;
+    }
+
+    .badge-row .check { color: var(--green); font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+    .badge-row strong { font-size: 15px; font-weight: 700; display: block; }
+    .badge-row span { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+    .script-box {
+      background: #000;
+      border: 1px solid rgba(0,194,255,0.2);
+      border-left: 3px solid var(--accent);
+      padding: 20px 22px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 14px;
+      color: var(--accent);
+      word-break: break-all;
+      line-height: 1.7;
+    }
+
+    .copy-btn {
+      margin-top: 14px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 12px 24px;
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.2s;
+    }
+    .copy-btn:hover { background: rgba(0,194,255,0.1); box-shadow: 0 0 16px rgba(0,194,255,0.3); }
+
+    .warning-bar {
+      position: relative;
+      z-index: 1;
+      background: rgba(255,190,0,0.05);
+      border-top: 1px solid rgba(255,190,0,0.2);
+      border-bottom: 1px solid rgba(255,190,0,0.2);
+      padding: 22px 24px;
+      text-align: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 13px;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 30px 24px;
+      font-size: 12px;
+      color: var(--muted);
+      font-family: 'Share Tech Mono', monospace;
+      letter-spacing: 1px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--green);
+      color: #000;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 11px 24px;
+      opacity: 0;
+      transition: all 0.3s;
+      pointer-events: none;
+      z-index: 9999;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-glow"></div>
+  <span class="tag">🔥 Steal a Generator Script</span>
+  <h1><span class="blue">SAG</span> <span class="purple">SCRIPT</span></h1>
+  <p class="hero-sub">The most polished, feature-packed script for Steal a Generator. Free. Safe. Ready to use.</p>
+  <div class="scroll-hint">
+    <span>SCROLL</span>
+    <span class="arrow">▼</span>
+  </div>
+</div>
+
+<section id="features">
+  <p class="section-label">// what's included</p>
+  <h2>Everything You Need</h2>
+  <p class="lead">Built from the ground up for Steal a Generator — every feature is polished, tested, and ready to go.</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <span class="feature-icon">🎨</span>
+      <h3>Clean GUIs</h3>
+      <p>Every GUI is carefully designed — clean layouts, readable labels, smooth buttons. No cluttered menus or ugly interfaces. It actually looks good and feels great to use.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">👁️</span>
+      <h3>ESP</h3>
+      <p>See players and key objects through walls with built-in ESP. Always stay one step ahead — know exactly where everyone is at all times without breaking your flow.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🔒</span>
+      <h3>GUI Lock (Mobile)</h3>
+      <p>Playing on mobile? Enable GUI Lock to pin all your buttons in place so you never accidentally drag them mid-game. Your layout stays exactly where you set it.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🛡️</span>
+      <h3>0% Ban Risk</h3>
+      <p>Rigorously tested and completely safe to use. No bans, no flags. Play with full confidence — just avoid spamming buttons and you'll be completely fine.</p>
+    </div>
+  </div>
+</section>
+
+<div class="safe-section">
+  <div class="safe-inner">
+    <div>
+      <p class="section-label">// safety first</p>
+      <h2>Tested. Safe. Trusted.</h2>
+      <p style="color:var(--muted);font-weight:600;font-size:16px;line-height:1.7;">We've put serious time into making sure this script is as safe as possible to use. No corners cut.</p>
+    </div>
+    <div class="safe-badges">
+      <div class="badge-row">
+        <span class="check">✔</span>
+        <div>
+          <strong>Zero ban risk</strong>
+          <span>Extensively tested — you are not getting banned for using this script.</span>
+        </div>
+      </div>
+      <div class="badge-row">
+        <span class="check">✔</span>
+        <div>
+          <strong>No sketchy behaviour</strong>
+          <span>The script doesn't do anything outside the game. Clean and contained.</span>
+        </div>
+      </div>
+      <div class="badge-row">
+        <span class="check">✔</span>
+        <div>
+          <strong>Works with major executors</strong>
+          <span>Compatible with popular Roblox script executors. Paste and go.</span>
+        </div>
+      </div>
+      <div class="badge-row">
+        <span class="check">✔</span>
+        <div>
+          <strong>Actively maintained</strong>
+          <span>Kept up to date so it keeps working after game updates.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="get-script">
+  <p class="section-label">// run this in your executor</p>
+  <h2>Get the Script</h2>
+  <p class="lead">Copy the loadstring below and paste it into your executor. That's it — no extra steps.</p>
+  <div class="script-box" id="scriptBox">loadstring(game:HttpGet("https://pastefy.app/1lzO8UU6/raw"))()</div>
+  <button class="copy-btn" onclick="copyScript()">Copy Script</button>
+</section>
+
+<div class="warning-bar">
+  <strong>⚠ WARNING:</strong> Don't spam buttons — risk of kick, not ban.
+</div>
+
+<footer>
+  SAG Script &nbsp;|&nbsp; Steal a Generator &nbsp;|&nbsp; Not affiliated with Roblox Corporation
+</footer>
+
+<div class="toast" id="toast">SCRIPT COPIED!</div>
+
+<script>
+  function copyScript() {
+    const text = document.getElementById('scriptBox').textContent;
+    const btn = document.querySelector('.copy-btn');
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied!';
+      btn.style.borderColor = 'var(--green)';
+      btn.style.color = 'var(--green)';
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(() => {
+        t.classList.remove('show');
+        btn.textContent = 'Copy Script';
+        btn.style.borderColor = '';
+        btn.style.color = '';
+      }, 2200);
+    });
+  }
+</script>
+</body>
+</html>
